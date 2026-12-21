@@ -1,8 +1,8 @@
 'use strict';
 const supportImage = 'support-wx.jpg';
 const shelfBooks=[{
-  id:'mechanical',title:'机械制图习题集',cover:'',preview:'assets/workbook/3-6-3.svg',
-  description:'从点、线、面的投影到零件图与装配图，配套三维模型、手绘动画和在线自测。'
+  id:'mechanical',title:'机械制图与CAD基础习题集（第二版）',cover:'book-9787113322632.jpg',preview:'assets/workbook/3-6-3.svg',
+  description:'乔慧丽、王昶 主编 · 中国铁道出版社。配套三维模型、手绘动画和在线自测。'
 }];
 function showBooks(){
   $('#shelf').innerHTML=shelfBooks.map(book=>'<a class="volume" href="#book-'+esc(book.id)+'"><div class="jacket"><img src="'+esc(book.cover||book.preview)+'" alt="'+esc(book.title)+(book.cover?'封面':'内页示例')+'">'+(book.cover?'':'<small>内页示例</small>')+'</div><div class="bookcopy"><small>工程制图　/　'+chapterNames.length+' 章</small><h2>'+esc(book.title)+'</h2><p>'+esc(book.description)+'</p><strong>打开习题册　→</strong></div></a>').join('');
@@ -103,3 +103,4 @@ document.addEventListener('DOMContentLoaded',()=>{
     };
   };
 });
+
