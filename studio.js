@@ -4,7 +4,7 @@ let memory;try{memory=JSON.parse(localStorage.getItem('dw-studio-1'))||{}}catch{
 function save(){try{localStorage.setItem('dw-studio-1',JSON.stringify(memory))}catch{}}
 function modal(html,wide=false){let d=$('#modal');$('#dialogbody').innerHTML=html;d.classList.toggle('wide',wide);if(!d.open)d.showModal()}
 function how() {
-  modal('<h2>用纸笔跟着画</h2><ol><li>按题号和封面找到作业本上的那一题。</li><li>在有动画的题目点「纸质手绘」，看每笔的起点和方向。可选完整播放或分步跟画。转到分步时，图板会停在当前笔。</li><li>完成后用核对项或上传草图对照检查。笔记和完成状态保存在此浏览器。</li></ol><a class="button primary" href="' + sampleHref + '" id="trial">试做 5-2 第 1 题</a>');
+  modal('<h2>用纸笔跟着画</h2><ol><li>先选习题册，再按章节、页码或题号找到练习。</li><li>在有动画的题目点「纸质手绘」，看每笔的起点和方向。可选完整播放或分步跟画。转到分步时，图板会停在当前笔。</li><li>完成后对照题图和解析核对线条。上次打开的练习保存在此浏览器。</li></ol><a class="button primary" href="' + sampleHref + '" id="trial">试做 5-2 第 1 题</a>');
   $('#trial').onclick = () => $('#modal').close();
 }
 $('#how').onclick=how;
@@ -23,7 +23,11 @@ function route() {
   }
   $('#home').hidden=false;$('#studio').hidden=true;
   const catalog=hash.startsWith('#catalog');
-  $('#start').hidden=catalog;$('#catalog').hidden=!catalog;
+  const hub=hash==='#book-mechanical';
+  $('#library').hidden=catalog||hub;
+  $('#start').hidden=!hub;
+  $('#catalog').hidden=!catalog;
+  if(!catalog&&!hub){route.fromStart=true;showBooks();window.scrollTo(0,0);return}
   if(!catalog){route.fromStart=true;updateResume();initExhibit();window.scrollTo(0,0);return}
   const mode={'#catalog-ink':'手绘动画','#catalog-quiz':'在线作答','#catalog-models':'三维模型'}[hash];
   const chapter=hash.match(/^#catalog-chapter-(\d+)$/);

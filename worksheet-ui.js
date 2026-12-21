@@ -42,7 +42,7 @@ function worksheetStatus(item) {
 function worksheetCard(item) {
   const ready = hasAnimation(item);
   const model = hasWorksheetModel(item);
-  const completed = memory['exercise:' + item.id]?.done;
+  const completed = item.quiz && memory['exercise:' + item.id]?.done;
   return '<a class="card worksheet-card" href="' + worksheetHref(item) + '">' +
     (model ? '<div class="card-photo model-cover"><img src="' + esc(modelCover(item)) + '" alt="' +
       esc(item.subject) + '的三维重建" width="680" height="392" loading="lazy">' +
@@ -169,39 +169,6 @@ function worksheetAnswer(item, lesson) {
     esc(item.review) + '</p></details>' : '';
 }
 
-function worksheetPractice(record, withPlayer, partial) {
-  const done = record.done ? '已完成' : partial ? '标记本阶段完成' : '标记练习完成';
-  return '<section class="panel practice-panel"><h3>作图记录</h3><div class="actions">' +
-    '<button id="compare-photo">' + (withPlayer ? '对照我的草图' : '查看我的草图') + '</button>' +
-    '<button id="mark-done" aria-pressed="' + !!record.done + '">' + done + '</button></div>' +
-    '<label for="worksheet-note">作图笔记 <small>仅保存在此浏览器</small></label>' +
-    '<textarea id="worksheet-note" placeholder="记下需要核对的线条或尺寸"></textarea></section>';
-}
-
-function compareWorksheetPhoto(item, record) {
-  const lesson = paperLessons[item.id];
-  const atFinish = lesson && !lesson.partial && record.player?.index === lesson.steps.length - 1;
-  modal('<h3>对照草图</h3><p>选一张纸上作图的照片，检查同一根边在三个视图里的位置。</p>' +
-    '<input id="draft" type="file" accept="image/*"><div class="duo"><div><b>' +
-    (atFinish ? '教程成图' : '题图') + '</b>' + (atFinish ?
-      '<svg viewBox="' + lesson.viewBox + '" role="img" aria-label="三视图成图">' + paperViewLabels(lesson) +
-      lesson.strokes.filter(shape => ['center','hidden','final','dimension'].includes(shape.kind)).map(paperStroke).join('') + '</svg>'
-      : '<img alt="本题原图" src="' + item.image + '">') +
-    '</div><div><b>我的草图</b><p id="draftarea">请先选择草图照片。</p></div></div>', true);
-  const dialog = $('#modal');
-  let picture;
-  $('#draft').onchange = event => {
-    const file = event.target.files[0];
-    if (!file) return;
-    if (picture) URL.revokeObjectURL(picture);
-    picture = URL.createObjectURL(file);
-    $('#draftarea').innerHTML = '<img alt="我的手绘草图" src="' + picture + '">';
-  };
-  dialog.addEventListener('close', () => {
-    if (picture) URL.revokeObjectURL(picture);
-  }, { once: true });
-}
-
 function renderWorksheet(item, cad, playNow = false) {
   const key = 'exercise:' + item.id;
   const old = memory['r:' + item.method + ':paper:' + item.number];
@@ -218,7 +185,7 @@ function renderWorksheet(item, cad, playNow = false) {
     '<ol>' + lessons[item.method].cad.map(command => '<li>' + esc(command) + '</li>').join('') + '</ol></div>'
     : ready ? (lesson?.partial ? '<p class="note">逐笔练习覆盖底板、长圆口和孔组定位。完整结构可对照下方参考图和三维模型。</p>' : '') +
       '<div id="stroke-player" class="panel"></div>'
-    : item.measurement ? '<section class="panel measurement-practice"><h3>自主测量</h3><p>请在纸本原图上量取尺寸，按题意取整并标注。屏幕缩放会改变图样大小，请勿直接量屏。可将测量结果记在下方。</p></section>'
+    : item.measurement ? '<section class="panel measurement-practice"><h3>自主测量</h3><p>请在纸本原图上量取尺寸，按题意取整并标注。屏幕缩放会改变图样大小，请勿直接量屏。</p></section>'
     : item.answer || item.review || resource ? ''
     : item.sourceRole === 'transcribed' ? '<section class="panel pending-lesson"><h3>参考解析待校核</h3></section>'
     : '<div class="panel pending-lesson"><h3>逐笔教程待制作</h3><p>' +
@@ -243,7 +210,7 @@ function renderWorksheet(item, cad, playNow = false) {
       ? '<button type="button" id="observe-model">观察三维模型</button>' : '') +
     '</div></div><div class="worksheet-layout' + (ready ? ' lesson-layout' : '') + '">' +
     source + '<div>' + reference + worksheetAnswer(item, lesson) +
-    (resource ? '' : worksheetPractice(record, ready, lesson?.partial)) + '</div></div>';
+    '</div></div>';
 
   $('#enlarge-source').onclick = () => modal('<h3>' + esc(worksheetName(item)) + '</h3><p>' +
     esc(item.prompt) + '</p><div class="zoomed-photo"><img alt="本题原图" src="' + item.image + '">' +
@@ -267,18 +234,6 @@ function renderWorksheet(item, cad, playNow = false) {
   if (answerButton) answerButton.onclick = () => modal('<h3>' + esc(item.answer.label) +
     '</h3><div class="zoomed-photo"><img alt="' + esc(item.answer.label) + '" src="' +
     esc(item.answer.image+'?v=30') + '"></div>', true);
-  $('#compare-photo').onclick = () => compareWorksheetPhoto(item, record);
-  $('#mark-done').onclick = event => {
-    record.done = !record.done;
-    event.currentTarget.textContent = record.done ? '已完成' : lesson?.partial ? '标记本阶段完成' : '标记练习完成';
-    event.currentTarget.setAttribute('aria-pressed', record.done);
-    save();
-  };
-  $('#worksheet-note').value = record.note;
-  $('#worksheet-note').oninput = event => {
-    record.note = event.target.value;
-    save();
-  };
   if (ready && lesson) activeLessonPlayer = lessonPlayer(lesson, record, save);
   const modelButton = $('#observe-model');
   if (modelButton) modelButton.onclick = () => {
