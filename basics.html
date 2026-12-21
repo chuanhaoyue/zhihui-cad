@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#124f50">
+  <title>基础作图 · 知绘</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="index.html"><b aria-hidden="true">∠</b> 知绘</a>
+      <nav aria-label="站点导航">
+        <a href="index.html#catalog">作业题库</a>
+        <details class="more" id="more">
+          <summary>更多</summary>
+          <div class="menu">
+            <button type="button" id="show-records">学习记录</button>
+            <button type="button" id="open-tutorial">使用说明</button>
+
+          </div>
+        </details>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <h1>基础作图</h1>
+    <div class="lesson-bar">
+      <label for="lesson-select">练习</label>
+      <select id="lesson-select">
+        <option value="0">轮廓、倒角与阶梯孔</option>
+        <option value="1">圆弧连接与相切作图</option>
+      </select>
+      <span id="scale-label" class="muted"></span>
+      <button type="button" id="show-original" class="quiet">看原题</button>
+    </div>
+
+    <div class="workspace">
+      <figure class="panel drawing-panel">
+        <div class="panel-top">
+          <figcaption id="drawing-label">蓝色是本步要画的线</figcaption>
+          <button type="button" id="overview-mode" class="quiet" aria-pressed="false">查看成图</button>
+        </div>
+        <div class="drawing-wrap">
+          <svg id="drawing" role="img" aria-label="基础作图示意图"></svg>
+        </div>
+        <details class="drawing-options">
+          <summary>图板设置</summary>
+          <div class="option-row">
+            <label><input id="helpers" type="checkbox" checked> 显示辅助线</label>
+            <div class="option-row" aria-label="缩放">
+              <button type="button" id="zoom-out" aria-label="缩小">−</button>
+              <button type="button" id="zoom-reset" aria-label="恢复原大小">100%</button>
+              <button type="button" id="zoom-in" aria-label="放大">＋</button>
+            </div>
+            <button type="button" class="quiet" id="export-button">导出成图 SVG</button>
+            <span class="muted">尺寸单位 mm</span>
+          </div>
+        </details>
+      </figure>
+
+      <section class="panel guide-panel" aria-labelledby="step-title">
+        <div class="step-top">
+          <span id="step-fraction" class="step-fraction"></span>
+          <select id="step-select" aria-label="跳到指定步骤"></select>
+        </div>
+        <div class="step-copy" aria-live="polite">
+          <h2 id="step-title"></h2>
+          <p id="hands-on-text"></p>
+        </div>
+        <div class="step-actions">
+          <button type="button" id="prev-step">上一步</button>
+          <button type="button" id="next-step" class="primary">下一步</button>
+        </div>
+        <label class="complete"><input type="checkbox" id="mark-complete"> 记为已画</label>
+
+        <div class="extra">
+          <details id="explain">
+            <summary>为什么这样画</summary>
+            <p id="reason-text"></p>
+            <div class="step-data" id="step-data"></div>
+            <p id="instruction"></p>
+            <p class="muted" id="principle-text"></p>
+          </details>
+          <details id="hint">
+            <summary>卡住了，看提示</summary>
+            <ol id="hint-content"></ol>
+            <button type="button" id="hint-button" class="quiet">再给一个提示</button>
+          </details>
+          <details id="checkpoint">
+            <summary>做一道自检题</summary>
+            <p id="question"></p>
+            <div id="answers" class="option-row"></div>
+            <p id="answer-feedback" aria-live="polite"></p>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="modal" aria-labelledby="dialog-title">
+    <button class="close" type="button" id="close-modal" aria-label="关闭">×</button>
+    <div id="modal-content"></div>
+  </dialog>
+
+  <div id="toast" role="status" hidden></div>
+  <script src="tutorial.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

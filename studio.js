@@ -1,0 +1,51 @@
+'use strict';
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+let memory;try{memory=JSON.parse(localStorage.getItem('dw-studio-1'))||{}}catch{memory={}}
+function save(){try{localStorage.setItem('dw-studio-1',JSON.stringify(memory))}catch{}}
+function modal(html,wide=false){let d=$('#modal');$('#dialogbody').innerHTML=html;d.classList.toggle('wide',wide);if(!d.open)d.showModal()}
+function how() {
+  modal('<h2>用纸笔跟着画</h2><ol><li>按题号和封面找到作业本上的那一题。</li><li>在有动画的题目点「纸质手绘」，看每笔的起点和方向。可选完整播放或分步跟画。转到分步时，图板会停在当前笔。</li><li>完成后用核对项或上传草图对照检查。笔记和完成状态保存在此浏览器。</li></ol><a class="button primary" href="' + sampleHref + '" id="trial">试做 5-2 第 1 题</a>');
+  $('#trial').onclick = () => $('#modal').close();
+}
+$('#how').onclick=how;
+function route() {
+  const modelDialog = $('#modal.model-dialog[open]');
+  if (modelDialog) modelDialog.close();
+  activeLessonPlayer?.dispose();
+  activeLessonPlayer = null;
+  const hash = location.hash;
+  const exercise = hash.match(/^#exercise-(\d+(?:-\d+){2,})(-cad)?$/);
+  const item = worksheetById.get(exercise?.[1]);
+  if (item) {
+    if (item.quiz) renderWorksheetQuiz(item);
+    else renderWorksheet(item, !!exercise[2] && item.method != null);
+    return;
+  }
+  modelGallery = /^#catalog-models(?:-page-\d+)?$/.test(location.hash);
+  if (modelGallery) worksheetFilter = '三维模型';
+  else if (worksheetFilter === '三维模型') worksheetFilter = '';
+  const pageRoute = Number(location.hash.match(/^#catalog(?:-models)?-page-(\d+)$/)?.[1]);
+  worksheetPage = worksheetPages.includes(pageRoute) ? pageRoute : 0;
+  if(worksheetPage)chapterPicker.value='';
+  $('#worksheet-page').value = String(worksheetPage);
+  $('#home').hidden = false;
+  $('#studio').hidden = true;
+  renderWorksheetCatalog();
+  if (modelGallery || worksheetPage || location.hash === '#catalog') $('#catalog').scrollIntoView();
+  else window.scrollTo(0, 0);
+}
+$('#find-worksheet').oninput = event => {
+  worksheetSearch = event.target.value;
+  renderWorksheetCatalog();
+};
+const pageSelect = $('#worksheet-page');
+pageSelect.insertAdjacentHTML('beforeend', worksheetPages.map(page =>
+  '<option value="' + page + '">第 ' + page + ' 页</option>').join(''));
+pageSelect.onchange = event => {
+  const page = Number(event.target.value);
+  worksheetPage=page;
+  chapterPicker.value='';
+  showCatalogFilters();
+};
+$('#begin').onclick=()=>location.hash=sampleHref;
+window.addEventListener('hashchange',route);route();

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-labelledby="title">
+  <title id="title">A、B、C 三点的三面正投影</title>
+  <rect width="480" height="360" fill="#fff"/>
+  <g stroke="#254345" fill="none" stroke-width="1.4">
+    <path d="M35 150H445M200 30V325M200 150L369 319"/>
+  </g>
+  <g fill="#254345" font-size="15" font-family="sans-serif">
+    <text x="20" y="155">X</text><text x="451" y="155">Yw</text><text x="195" y="24">Z</text>
+    <text x="190" y="345">Yh</text><text x="207" y="144">O</text>
+  </g>
+  <g stroke="#6b9291" fill="none" stroke-width="1" stroke-dasharray="5 4">
+    
+  </g>
+  <g fill="#12645e">
+    
+    
+    
+  </g>
+  <g fill="#12645e" font-size="16" font-family="sans-serif">
+    
+    
+    
+  </g>
+</svg>
