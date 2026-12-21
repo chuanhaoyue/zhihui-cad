@@ -9,7 +9,7 @@ function how() {
 }
 $('#how').onclick=how;
 function route() {
-  const modelDialog = $('#modal.model-dialog[open]');
+  const modelDialog = $('#modal[open]');
   if (modelDialog) modelDialog.close();
   activeLessonPlayer?.dispose();
   activeLessonPlayer = null;
@@ -21,6 +21,18 @@ function route() {
     else renderWorksheet(item, !!exercise[2] && item.method != null);
     return;
   }
+  $('#home').hidden=false;$('#studio').hidden=true;
+  const catalog=hash.startsWith('#catalog');
+  $('#start').hidden=catalog;$('#catalog').hidden=!catalog;
+  if(!catalog){route.fromStart=true;updateResume();initExhibit();window.scrollTo(0,0);return}
+  const mode={'#catalog-ink':'手绘动画','#catalog-quiz':'在线作答','#catalog-models':'三维模型'}[hash];
+  const chapter=hash.match(/^#catalog-chapter-(\d+)$/);
+  if(mode||chapter||route.fromStart){
+    worksheetSearch=$('#find-worksheet').value=typePicker.value='';
+    chapterPicker.value=chapter?.[1]||'';
+    worksheetFilter=mode||'';
+  }
+  route.fromStart=false;
   modelGallery = /^#catalog-models(?:-page-\d+)?$/.test(location.hash);
   if (modelGallery) worksheetFilter = '三维模型';
   else if (worksheetFilter === '三维模型') worksheetFilter = '';
@@ -31,8 +43,7 @@ function route() {
   $('#home').hidden = false;
   $('#studio').hidden = true;
   renderWorksheetCatalog();
-  if (modelGallery || worksheetPage || location.hash === '#catalog') $('#catalog').scrollIntoView();
-  else window.scrollTo(0, 0);
+  window.scrollTo(0,0);
 }
 $('#find-worksheet').oninput = event => {
   worksheetSearch = event.target.value;

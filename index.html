@@ -1,12 +1,27 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#124f50"><title>知绘 · 机械制图题库</title><link rel="stylesheet" href="studio.css?v=29"></head><body>
-<header><div class="wrap head"><a class="brand" href="#"><b>∠</b><span>知绘 <small>DRAFTWISE</small></span></a><nav><a href="#catalog">作业题库</a><button class="ghost" id="how">使用教程</button></nav></div></header>
-<main class="wrap"><div id="home"><section class="hero"><div><h1>机械制图练习室</h1><div class="actions"><button class="accent" id="begin">试做一题</button></div></div><figure class="herofig"><img src="assets/models/5-2-1.webp" alt="5-2 第 1 题的三维重建"><figcaption>5-2 第 1 题 · 由轴测图画三视图</figcaption></figure></section>
-<div id="resume"></div><section id="catalog"><div class="catalog-head"><h2>作业题库</h2><span id="card-count" role="status"></span></div>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#124f50"><title>知绘 · 机械制图题库</title><link rel="stylesheet" href="studio.css?v=29"><link rel="stylesheet" href="landing.css"></head><body>
+<header><div class="wrap head"><a class="brand" href="#"><b>∠</b><span>知绘 <small>DRAFTWISE</small></span></a><nav><a href="#" class="navhome">首页</a><a href="#catalog">作业题库</a><button class="ghost" id="how">使用教程</button><button data-pop="service">CAD 服务</button><button data-pop="feedback">反馈</button><button data-pop="support">♡ 支持知绘</button></nav></div></header>
+<main class="wrap"><div id="home"><div id="start" hidden>
+<section class="launch">
+<div class="intro"><div class="eyeline">DRAFTWISE　 /　 机械制图练习室</div>
+<h1>看懂立体，<br>画准<span>每一笔。</span></h1>
+<p>旋转模型看结构，跟着动画学作图。<br>按教材章节和题号，找到你正在练的那一题。</p>
+<div class="actions"><a href="#catalog">进入题库　↗</a><button id="begin">试做一题　→</button></div></div>
+<div class="specimen"><button id="exhibit" aria-label="打开可旋转的三维模型"><img src="assets/covers/models/5-7-2.webp" alt="组合体三维模型"><canvas width="840" height="660" hidden></canvas></button>
+<div class="legend"><a href="#exercise-5-7-2">例题 5-7（2） ↗</a><button id="turn">旋转模型 ↻</button></div></div></section>
+<div id="resume"></div>
+<div class="entryhead"><h2>从这里开始</h2><button class="ghost" id="chapters" aria-expanded="false" aria-controls="directory">按章节查找　＋</button></div>
+<div id="directory" hidden></div>
+<div class="tracks">
+<a href="#catalog-models"><i>◈</i><b>三维模型</b><small>换个角度，读懂虚线和轮廓</small></a>
+<a href="#catalog-ink"><i>✎</i><b>手绘动画</b><small>逐笔跟画，随时暂停回看</small></a>
+<a href="#catalog-quiz"><i>✓</i><b>在线自测</b><small>即做即查，巩固制图知识</small></a>
+</div>
+</div><section id="catalog" hidden><div class="catalog-head"><h2>作业题库</h2><span id="card-count" role="status"></span></div>
 <div class="catalog-search">
 <input type="search" id="find-worksheet" aria-label="搜索章节、题号或图形" placeholder="搜索题号、页码或图形">
 <select id="worksheet-chapter" aria-label="选择章节"><option value="">全部章节</option></select>
 <select id="worksheet-page" aria-label="跳到教材页码"><option value="0">全部页码</option></select>
 <select id="worksheet-type" aria-label="题型筛选"><option value="">全部题型</option></select>
 </div><div id="filters" class="filters" aria-label="练习方式"><button data-kind="" aria-pressed="true">全部原题</button><button data-kind="三维模型">三维模型</button><button data-kind="手绘动画">手绘动画</button><button data-kind="在线作答">在线作答</button><button id="clear-filters" hidden>重置筛选</button></div><div id="cards" class="cards"></div><p id="catalog-empty" hidden>没有匹配的题目。可换个题号，或选“全部原题”。</p></section></div>
-<section id="studio" hidden></section></main><footer class="wrap">知绘 · 制图学习室 <span>纸笔练习 / AutoCAD 辅导</span></footer>
-<dialog id="modal"><div id="dialogbody"></div><form method="dialog"><button class="primary">关闭</button></form></dialog><script src="lessons.js"></script><script src="axonometry-questions.js"></script><script src="workbook-drawings.js"></script><script src="workbook-theory.js"></script><script src="workbook-source.js"></script><script src="workbook-solutions.js?v=26"></script><script src="workbook-revision.js?v=26"></script><script src="worksheets.js?v=26"></script><script src="workbook-answer-audit.js?v=29b"></script><script src="paper-drawing.js"></script><script src="lesson-5-2-1.js"></script><script src="lesson-5-2-2.js"></script><script src="lesson-5-7-1.js?v=26"></script><script src="lesson-5-7-2.js"></script><script src="paper-examples.js?v=27"></script><script src="paper-tasks.js?v=30"></script><script src="diagram-lesson.js?v=30"></script><script src="stroke-player.js?v=30"></script><script src="model-viewer.js?v=27"></script><script src="worksheet-ui.js?v=30"></script><script src="worksheet-quiz.js?v=29"></script><script src="studio.js?v=30"></script></body></html>
+<section id="studio" hidden></section></main><footer class="wrap">知绘 · 制图学习室 <span>免费学习 · 进度保存在本机</span></footer>
+<dialog id="modal"><div id="dialogbody"></div><form method="dialog"><button class="primary">关闭</button></form></dialog><script src="lessons.js"></script><script src="axonometry-questions.js"></script><script src="workbook-drawings.js"></script><script src="workbook-theory.js"></script><script src="workbook-source.js"></script><script src="workbook-solutions.js?v=26"></script><script src="workbook-revision.js?v=26"></script><script src="worksheets.js?v=26"></script><script src="workbook-answer-audit.js?v=29b"></script><script src="paper-drawing.js"></script><script src="lesson-5-2-1.js"></script><script src="lesson-5-2-2.js"></script><script src="lesson-5-7-1.js?v=26"></script><script src="lesson-5-7-2.js"></script><script src="paper-examples.js?v=27"></script><script src="paper-tasks.js?v=30"></script><script src="diagram-lesson.js?v=30"></script><script src="stroke-player.js?v=30"></script><script src="model-viewer.js?v=27"></script><script src="worksheet-ui.js?v=31"></script><script src="worksheet-quiz.js?v=29"></script><script src="landing.js"></script><script src="studio.js?v=31"></script></body></html>

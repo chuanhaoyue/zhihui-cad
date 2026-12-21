@@ -114,6 +114,9 @@ function renderWorksheetCatalog() {
     chapter + '">第 ' + chapter + ' 章 · '+esc(chapterNames[chapter-1])+'</h3><div class="card-grid">' + items.map(worksheetCard).join('') + '</div></section>'
   ).join('');
   $('#catalog-empty').hidden = matches.length > 0;
+  updateResume();
+}
+function updateResume(){
   const last = memory.last;
   const item = worksheetById.get(last?.id);
   $('#resume').innerHTML = item ? '<div class="banner">继续上次的练习 · <a href="' +
