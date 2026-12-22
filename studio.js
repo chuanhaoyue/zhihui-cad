@@ -8,7 +8,50 @@ function how() {
   $('#trial').onclick = () => $('#modal').close();
 }
 $('#how').onclick=how;
-function route() {
+// Keep the return position relative to the selected card, including after a resize.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const returnViews = new Map();
+let catalogOrigin = '', revision = 0;
+function rememberView(link) {
+  const hash = location.hash || '#books';
+  const card = link?.closest('a[href^="#"]');
+  returnViews.set(hash, {
+    y: window.scrollY, href: card?.hash, offset: card?.getBoundingClientRect().top,
+    chapter: chapterPicker.value, type: typePicker.value,
+    filter: worksheetFilter, search: worksheetSearch, page: worksheetPage, gallery: modelGallery
+  });
+  if (hash.startsWith('#catalog')) catalogOrigin = hash;
+}
+document.addEventListener('click', event => {
+  if (event.target.closest('a[href^="#"],#begin')) rememberView(event.target);
+}, true);
+function navigate(event) {
+  const hash = location.hash || '#books';
+  const previous = event ? new URL(event.oldURL).hash || '#books' : '';
+  const token = ++revision;
+  if (previous.startsWith('#catalog')) catalogOrigin = previous;
+  if (previous === '#book-mechanical' && hash.startsWith('#exercise-')) catalogOrigin = '';
+  const returning = hash === '#books' || hash === '#book-mechanical' ||
+    (hash.startsWith('#catalog') && previous.startsWith('#exercise-')) ||
+    (previous === hash + '-cad');
+  const saved = returning && returnViews.get(hash);
+  route(saved);
+  if (hash.startsWith('#exercise-') && catalogOrigin) {
+    const back = $('#studio a.back');
+    if (back) back.href = catalogOrigin;
+  }
+  if (!saved) return;
+  function restore() {
+    if (token !== revision) return;
+    const anchor = saved.href && [...document.querySelectorAll('a[href^="#"]')]
+      .find(a => a.hash === saved.href && a.getClientRects().length);
+    const top = anchor ? window.scrollY + anchor.getBoundingClientRect().top - saved.offset : saved.y;
+    window.scrollTo({top,behavior:'instant'});
+  }
+  restore();
+  requestAnimationFrame(restore);
+}
+function route(saved) {
   const modelDialog = $('#modal[open]');
   if (modelDialog) modelDialog.close();
   activeLessonPlayer?.dispose();
@@ -46,6 +89,15 @@ function route() {
   $('#worksheet-page').value = String(worksheetPage);
   $('#home').hidden = false;
   $('#studio').hidden = true;
+  if (saved) {
+    chapterPicker.value=saved.chapter;
+    typePicker.value=saved.type;
+    worksheetFilter=saved.filter;
+    worksheetSearch=$('#find-worksheet').value=saved.search;
+    worksheetPage=saved.page;
+    $('#worksheet-page').value=String(saved.page);
+    modelGallery=saved.gallery;
+  }
   renderWorksheetCatalog();
   window.scrollTo(0,0);
 }
@@ -63,4 +115,4 @@ pageSelect.onchange = event => {
   showCatalogFilters();
 };
 $('#begin').onclick=()=>location.hash=sampleHref;
-window.addEventListener('hashchange',route);route();
+window.addEventListener('hashchange',navigate);navigate();
