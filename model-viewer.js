@@ -70,7 +70,60 @@ function prepareModel({ positions, triangles, camera, featureEdges = [] }) {
   };
 }
 
-function paintModel(model, image, depth, yaw, pitch, zoom) {
+// Carry the dash phase through tessellated arcs. Deduplicate edges that
+// coincide in orthographic views, even when their depths differ.
+function hiddenStrokes(model, pixels, depth, width, height, scale, density) {
+  const { projected: p, facing } = model;
+  const nodes = new Map(), segments = new Map();
+  function node(i) {
+    const x = p[i], y = p[i + 1];
+    const key = Math.round(x * 100) + ',' + Math.round(y * 100);
+    if (!nodes.has(key)) nodes.set(key, { key, x, y, links: [] });
+    return nodes.get(key);
+  }
+  for (const {start, end, first, second, crease} of model.edges) {
+    if (!crease && (facing[first] > .000001) === (facing[second] > .000001)) continue;
+    const a = node(start), b = node(end);
+    if (a === b) continue;
+    const key = a.key < b.key ? a.key + '/' + b.key : b.key + '/' + a.key;
+    let edge = segments.get(key);
+    if (!edge) {
+      edge = {a, b, za: Infinity, zb: Infinity};
+      segments.set(key, edge);
+      a.links.push(edge);
+      b.links.push(edge);
+    }
+    edge.za = Math.min(edge.za, p[(edge.a === a ? start : end) + 2]);
+    edge.zb = Math.min(edge.zb, p[(edge.b === b ? end : start) + 2]);
+  }
+  function trace(a, edge) {
+    let phase = 0;
+    while (edge && !edge.used) {
+      edge.used = true;
+      const forward = edge.a === a;
+      const b = forward ? edge.b : edge.a;
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const length = Math.hypot(dx, dy);
+      const steps = Math.ceil(length * 1.5);
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        if ((phase + t * length) % (11 * density) >= 6 * density) continue;
+        const x = Math.floor(a.x + t * dx), y = Math.floor(a.y + t * dy);
+        if (x < 0 || x >= width || y < 0 || y >= height) continue;
+        const k = y * width + x;
+        const z = edge.za + (edge.zb - edge.za) * (forward ? t : 1-t);
+        if (z < depth[k] - 1.3 / scale && pixels[k] !== 0xff476351) pixels[k] = 0xff50311a;
+      }
+      phase += length;
+      a = b;
+      edge = a.links.length === 2 ? a.links.find(e => !e.used) : null;
+    }
+  }
+  for (const a of nodes.values()) if (a.links.length !== 2) for (const e of a.links) trace(a, e);
+  for (const e of segments.values()) if (!e.used) trace(e.a, e);
+}
+
+function paintModel(model, image, depth, yaw, pitch, zoom, showHidden = false, density = 1) {
   const { vertices, triangles, normals, radius, projected, facing } = model;
   const { width, height } = image;
   // Use a depth buffer so the rear surfaces of holes are correctly occluded.
@@ -167,6 +220,7 @@ function paintModel(model, image, depth, yaw, pitch, zoom) {
       if (az + t * dz >= depth[pixel] - 1.3 / scale) pixels[pixel] = 0xff476351;
     }
   }
+  if (showHidden) hiddenStrokes(model, pixels, depth, width, height, scale, density);
 }
 
 function openModelViewer(item) {
@@ -194,6 +248,7 @@ function showModelViewer(title, note, readGeometry) {
     '<button type="button" data-view="top" aria-pressed="false" disabled>俯视</button>' +
     '<button type="button" data-view="left" aria-pressed="false" disabled>左视</button>' +
     '<button type="button" data-view="reset" aria-pressed="true" disabled>初始视角</button></div>' +
+    '<button type="button" id="model-hidden" aria-pressed="false" disabled>虚线显示不可见边</button>' +
     '<div class="pills" role="group" aria-label="缩放">' +
     '<button type="button" data-zoom="out" aria-label="缩小模型" disabled>−</button>' +
     '<output id="model-zoom" aria-label="缩放比例">100%</output>' +
@@ -206,6 +261,13 @@ function showModelViewer(title, note, readGeometry) {
   const canvas = $('#model-canvas');
   const status = $('#model-status');
   const zoomLabel = $('#model-zoom');
+  const hiddenButton = $('#model-hidden');
+  let showHidden = false;
+  hiddenButton.onclick = () => {
+    showHidden = !showHidden;
+    hiddenButton.setAttribute('aria-pressed', String(showHidden));
+    schedule();
+  };
   const viewButtons = dialog.querySelectorAll('[data-view]');
   const zoomOut = dialog.querySelector('[data-zoom="out"]');
   const zoomIn = dialog.querySelector('[data-zoom="in"]');
@@ -239,7 +301,7 @@ function showModelViewer(title, note, readGeometry) {
       image = context.createImageData(width, height);
       depth = new Float32Array(width * height);
     }
-    paintModel(model, image, depth, yaw, pitch, zoom);
+    paintModel(model, image, depth, yaw, pitch, zoom, showHidden, density);
     context.putImageData(image, 0, 0);
   }
 
@@ -330,6 +392,7 @@ function showModelViewer(title, note, readGeometry) {
       const geometry = await readGeometry(request.signal);
       if (request.signal.aborted || !dialog.open) return;
       model = prepareModel(geometry);
+      hiddenButton.disabled = false;
       viewButtons.forEach(button => { button.disabled = false; });
       status.hidden = true;
       observer.observe(canvas);
